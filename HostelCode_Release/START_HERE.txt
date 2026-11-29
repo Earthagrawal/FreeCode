@@ -1,0 +1,24 @@
+HOSTELCODE — QUICK START (ZERO PYTHON / ZERO INSTALL)
+=====================================================
+
+1. Unzip this folder anywhere (for example: Desktop\HostelCode).
+2. Double-click "HostelCode.exe".
+   (Note: If Cloudflare WARP is on, turn it off first.)
+
+FIRST-TIME TUNNEL SETUP (1 minute, once ever):
+3. A browser tab will open for free Tailscale sign-in -> Sign in with Google -> Click Connect.
+4. In your Tailscale Dashboard (https://login.tailscale.com/admin/dns):
+   - Turn ON "HTTPS Certificates".
+5. In Tailscale Access Controls (https://login.tailscale.com/admin/acls/file):
+   - Add inside the main { ... } block and click Save:
+     "nodeAttrs": [
+       { "target": ["autogroup:member"], "attr": ["funnel"] }
+     ]
+6. Restart HostelCode.exe (right-click the taskbar tray icon -> Quit, then open HostelCode.exe again).
+
+CONNECT TO GEMINI OR CHATGPT:
+7. In the HostelCode dashboard, click "Copy URL" and "Copy PIN".
+8. In Gemini (gemini.google.com -> Customize -> Connectors -> + Custom):
+   - Paste your permanent https://...ts.net/mcp URL.
+   - Enter your PIN in the popup -> Approve Access.
+9. Click "Switch Folder" in HostelCode to mount any coding project and chat with Gemini!
