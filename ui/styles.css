@@ -328,7 +328,7 @@
     min-height: 120px;
     overflow: hidden;
   }
-  .memory-tip {
+  #setup, .memory-tip {
     position: absolute;
     right: 12px;
     bottom: 34px;
@@ -396,14 +396,6 @@
     color: var(--text);
     font: 13px/1.45 var(--font-sans);
     user-select: text;
-  }
-
-  /* Bottom Panel Tab Views */
-  .bottom-ws-wrap {
-    max-width: 820px;
-  }
-  .bottom-mcp-wrap {
-    max-width: 820px;
   }
 
   /* RIGHT PANE: Companion Web Browser Panel */
@@ -835,3 +827,31 @@
     .center-pane { flex: none; height: 85vh; min-height: 480px; }
     .resizer { display: none; }
   }
+
+  #setup { width: min(344px, 100% - 24px); z-index: 2; border-radius: 8px; }
+  #setup header, #setup footer, #setupAccess > div, #setupDots {
+    display: flex; align-items: center; gap: 6px;
+  }
+  #setup header { justify-content: space-between; color: var(--text-muted); font-size: 12px; }
+  #setup h2 { font-size: 16px; margin: 4px 0; }
+  #setup p { margin: 6px 0 12px; }
+  #setupStatus { color: var(--text-muted); }
+  #setupStatus:empty { display: none; }
+  #setupStatus.live { color: var(--success); }
+  #setupAccess > div { margin: 8px 0; }
+  #setupAccess code { user-select: text; overflow-wrap: anywhere; font-size: 12px; }
+  #setupAccess button { margin-left: auto; flex-shrink: 0; }
+  #setup footer { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+  #setup footer button, #setup header button {
+    border: none; background: transparent; padding: 2px 7px; font-size: 18px;
+  }
+  #setup footer > button:first-child { margin-right: auto; font-size: 12px; color: var(--text-muted); }
+  #setup footer button:hover, #setup header button:hover { background: var(--bg-hover); }
+  #setupDots { gap: 0; }
+  #setupDots button { padding: 8px 5px; }
+  #setupDots button::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); opacity: .5;
+  }
+  #setupDots button[aria-current="step"]::before { background: var(--primary); opacity: 1; }
+  #setup button:disabled { opacity: .45; cursor: default; }
+  #setup:not([hidden]) + .memory-tip { display: none; }
