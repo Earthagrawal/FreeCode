@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta id="vscode-workbench-builtin-extensions">
+<title>Unigravity Editor</title>
+<link rel="stylesheet" href="./out/vs/workbench/workbench.web.main.internal.css">
+<style>
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#181818}
+#startup{margin:0;padding:24px;color:#dedede;white-space:pre-wrap;font:14px/1.6 system-ui}
+</style>
+</head>
+<body>
+<div id="startup" role="status">Opening the workspace…</div>
+<script type="module">
+const startup = document.getElementById('startup');
+globalThis._VSCODE_FILE_ROOT = new URL('./out/', location.href).href;
+function failed(error) {
+  if (window.unigravity) return;
+  startup.textContent = 'The editor could not start.\n' + (error?.message || error) +
+    '\nFrom Unigravity_v3, run node web/build.mjs and reload.';
+  if (!startup.isConnected) document.body.prepend(startup);
+}
+try {
+  const manifest = await fetch('./extensions.json', { cache: 'no-cache' });
+  if (!manifest.ok) throw Error('Missing built-in extensions manifest');
+  document.getElementById('vscode-workbench-builtin-extensions').setAttribute('data-settings', await manifest.text());
+  performance.mark('code/willLoadWorkbenchMain');
+  startup.remove();
+  await import('./out/vs/workbench/workbench.web.main.internal.js');
+} catch (error) {
+  failed(error);
+  console.error(error);
+}
+</script>
+</body>
+</html>
