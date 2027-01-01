@@ -1,0 +1,130 @@
+{
+  "name": "code-runner",
+  "displayName": "Code Runner",
+  "version": "0.12.2",
+  "publisher": "formulahendry",
+  "engines": {
+    "vscode": "^1.56.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/formulahendry/vscode-code-runner.git"
+  },
+  "activationEvents": [
+    "onCommand:code-runner.pythonInterpreter",
+    "onCommand:code-runner.run",
+    "onCommand:code-runner.setRuntime",
+    "onCommand:code-runner.runCustomCommand",
+    "onCommand:code-runner.runByLanguage",
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Code Runner",
+      "properties": {
+        "code-runner.executorMapByFileExtension": {
+          "type": "object",
+          "scope": "application",
+          "ignoreSync": true,
+          "default": {},
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            ]
+          },
+          "description": "Map a lowercase file extension to an executable name or path, optionally followed by arguments as an array. Run Code appends the file path."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "code-runner.run",
+        "title": "Run Code",
+        "icon": "$(play)"
+      },
+      {
+        "command": "code-runner.setRuntime",
+        "title": "Run Code: Set Runtime for File Type"
+      },
+      {
+        "command": "code-runner.runCustomCommand",
+        "title": "Run Custom Command (Run Task...)"
+      },
+      {
+        "command": "code-runner.runByLanguage",
+        "title": "Run By Language"
+      },
+      {
+        "command": "code-runner.stop",
+        "title": "Stop Code Run",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "code-runner.selectPythonInterpreter",
+        "title": "Python: Select Interpreter"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "code-runner.run",
+        "key": "ctrl+alt+n"
+      },
+      {
+        "command": "code-runner.runCustomCommand",
+        "key": "ctrl+alt+k"
+      },
+      {
+        "command": "code-runner.runByLanguage",
+        "key": "ctrl+alt+j"
+      },
+      {
+        "command": "code-runner.stop",
+        "key": "ctrl+alt+m"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "when": "resourceScheme == unigravity && !inOutput && resourceExtname != .ipynb",
+          "command": "code-runner.run",
+          "group": "navigation"
+        },
+        {
+          "when": "code-runner.codeRunning",
+          "command": "code-runner.stop",
+          "group": "stop-code-run"
+        }
+      ],
+      "editor/title/run": [
+        {
+          "when": "resourceScheme == unigravity && resourceExtname != .ipynb",
+          "command": "code-runner.run",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "when": "code-runner.codeRunning",
+          "command": "code-runner.stop",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "when": "resourceScheme == unigravity && !explorerResourceIsFolder && resourceExtname != .ipynb",
+          "command": "code-runner.run",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "browser": "./extension.js",
+  "license": "MIT",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  }
+}
