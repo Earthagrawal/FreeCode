@@ -7,6 +7,7 @@ import secrets
 import threading
 import time
 import urllib.request
+import webbrowser
 from pathlib import Path
 from typing import Any, Callable
 
@@ -148,7 +149,10 @@ def build_control_router(
     async def api_status(request: Request) -> dict[str, Any]:
         require_localhost(request)
         tips = request.app.state.memory_tips
+        tunnel = getattr(request.app.state, "tunnel", None)
         return {
+            "setup_state": tunnel.setup_state() if tunnel else None,
+            "had_tunnel": bool(tunnel and tunnel.had_tunnel),
             "app": "Unigravity",
             "memory_tip": tips[0] if tips else None,
             "workspace": str(get_workspace_dir()),
@@ -210,6 +214,27 @@ def build_control_router(
 
         threading.Thread(target=_do_shutdown, daemon=True).start()
         return {"status": "ok", "message": "Unigravity is shutting down entirely."}
+
+    @router.post("/api/tunnel/{action}")
+    async def tunnel_action(request: Request, action: str):
+        require_localhost(request)
+        tunnel = getattr(request.app.state, "tunnel", None)
+        if not tunnel:
+            raise HTTPException(409, "Start Unigravity.exe to use the tunnel.")
+        if action == "retry":
+            await asyncio.to_thread(tunnel.retry_tunnel)
+            return {"ok": True}
+        url = {
+            "signin": tunnel.sign_in_url,
+            "dns": "https://console.tailscale.com/admin/dns",
+            "funnel": "https://console.tailscale.com/admin/acls/file",
+        }.get(action)
+        if not url:
+            raise HTTPException(409, "No pending setup link.")
+        try:
+            return {"ok": await asyncio.to_thread(webbrowser.open, url)}
+        except (OSError, webbrowser.Error):
+            return {"ok": False}
 
     @router.post("/api/health-check")
     async def api_health_check(request: Request) -> dict[str, Any]:
