@@ -121,6 +121,23 @@ class UnigravityLauncher:
         self.native_bridge = None
         self.stop_event = threading.Event()
         self.health_notified = False
+        self.had_tunnel = bool(self.public_url)
+        self.retry_lock = threading.Lock()
+
+    def setup_state(self):
+        if not TUNNEL_EXE.exists():
+            return "missing"
+        if self.tunnel_proc and self.tunnel_proc.poll() is not None:
+            return "stopped"
+        if self.sign_in_url:
+            return "signin"
+        return "running" if self.public_url else "starting"
+
+    def retry_tunnel(self):
+        with self.retry_lock:
+            if self.setup_state() == "stopped" and not self.stop_event.is_set():
+                self.health_notified = False
+                self.start_tunnel()
 
     def notify(self, title: str, message: str) -> None:
         print(f"[Unigravity] {title}: {message}", flush=True)
@@ -187,12 +204,12 @@ class UnigravityLauncher:
             text = line.rstrip()
             print("[tunnel]", LOGIN_URL_PATTERN.sub("[sign-in link]", text), flush=True)
 
-            if not login_opened:
-                lm = LOGIN_URL_PATTERN.search(text)
-                if lm:
+            lm = LOGIN_URL_PATTERN.search(text)
+            if lm:
+                self.sign_in_url = lm.group(0)
+                if not login_opened:
                     login_opened = True
                     self.notify("Tailscale Sign-In Needed", "Opening Tailscale login page in your browser...")
-                    self.sign_in_url = lm.group(0)
                     self.open_sign_in()
 
             um = URL_PATTERN.search(text)
@@ -203,6 +220,8 @@ class UnigravityLauncher:
                 db_set("tunnel_live", "0")
                 threading.Thread(target=self._one_time_health_check, daemon=True).start()
 
+        if proc is not self.tunnel_proc:
+            return
         self.sign_in_url = ""
         if not self.stop_event.is_set():
             db_set("tunnel_live", "0")
@@ -370,6 +389,7 @@ def main() -> None:
     signal.signal(signal.SIGINT, lambda *_: launcher.shutdown())
     signal.signal(signal.SIGTERM, lambda *_: launcher.shutdown())
 
+    server_app_mod.app.state.tunnel = launcher
     launcher.start_server()
     if launcher.uvicorn_server is not None:
         execution.start()
