@@ -15,7 +15,7 @@
 
 ## Why I built Unigravity
 
-My Jio plan gave me Google AI Pro. I could use the Gemini model I wanted in my browser, but I couldn't get that same model in Antigravity since I was using a promotional subscription). Fair enought. But my code was sitting in a private folder on my laptop, one window away.
+My Jio plan gave me Google AI Pro. I could use the Gemini model I wanted in my browser, but I couldn't get that same model in Antigravity since I was using a promotional subscription). Fair enough. But my code was sitting in a private folder on my laptop, one window away.
 
 A lot of people in my college hostel had the same Jio benefit. We were still talking about paying for Claude Code or Codex. **Why buy a second subscription just to let the first assistant work on our code?**
 
