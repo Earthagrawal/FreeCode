@@ -75,6 +75,10 @@ Check that **MagicDNS** is on. Under **HTTPS Certificates**, click **Enable HTTP
 
 <img src="docs/setup/funnel.png" width="940" alt="Access controls JSON editor with the separately scrollable Docs panel on the far right. Scroll down there to find Funnel.">
 
+After scrolling, look for **Funnel (Beta)** between **Tailscale SSH** and **GitOps**. This screenshot shows the expanded section. Leave the SSH settings unchanged.
+
+<img src="docs/setup/funnel-panel.png" width="360" alt="Expanded Funnel Beta section below Tailscale SSH in the right sidebar">
+
 On a shared network, review who will get Funnel access before approving. The default policy can allow all members to use it. [Tailscale Funnel guide](https://tailscale.com/docs/features/tailscale-funnel)
 
 ### 4. Restart and check the tunnel
