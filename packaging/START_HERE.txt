@@ -1,0 +1,34 @@
+UNIGRAVITY — QUICK START (ZERO PYTHON / ZERO INSTALL)
+=====================================================
+
+1. Unzip this folder anywhere (for example: Desktop\Unigravity).
+2. Double-click "Unigravity.exe".
+   For standalone Electron without the tunnel, open Start Unigravity.bat and choose 2.
+
+LOCAL TERMINAL (Windows x64)
+Keep runtimes and workbench beside Unigravity.exe. Extract to a short writable
+path such as C:\Unigravity. In the editor, press Ctrl + backtick to open a shell.
+The local terminal includes Python, pip, Node.js, npm, TypeScript (tsc), MinGW (C/C++) and Go.
+Install additional compilers only when you need them. Use Run Code to see
+which tool is missing and where to put it, or install it on your system PATH.
+Restart Unigravity after changing the system PATH.
+For Python projects use python -m venv .venv and .\.venv\Scripts\python -m pip.
+Bundled Python includes ipykernel. Install it separately if you select a different Python environment.
+
+FIRST-TIME TUNNEL SETUP (1 minute, once ever):
+3. Sign in to Tailscale in the browser and click Connect. If the browser did not open, right-click the Unigravity tray icon and choose Open Tailscale sign-in.
+4. In your Tailscale Dashboard (https://login.tailscale.com/admin/dns):
+   - Turn ON "HTTPS Certificates".
+5. In Tailscale Access Controls (https://login.tailscale.com/admin/acls/file):
+   - Add inside the main { ... } block and click Save:
+     "nodeAttrs": [
+       { "target": ["autogroup:member"], "attr": ["funnel"] }
+     ]
+6. Restart Unigravity.exe (right-click the taskbar tray icon -> Quit, then open Unigravity.exe again).
+
+CONNECT TO GEMINI OR CHATGPT:
+7. In the Unigravity dashboard, click "Copy URL" and "Copy PIN".
+8. In Gemini (gemini.google.com -> Customize -> Connectors -> + Custom):
+   - Paste your permanent https://...ts.net/mcp URL.
+   - Enter your PIN in the popup -> Approve Access.
+9. Click "Switch Folder" in Unigravity to mount any coding project and chat with Gemini!
