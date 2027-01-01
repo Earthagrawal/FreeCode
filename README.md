@@ -15,9 +15,9 @@
 
 ## Why I built Unigravity
 
-My Jio plan gave me Google AI Pro. I could use the Gemini model I wanted in my browser, but I couldn't get that same model in Antigravity. My code was sitting in a private folder on my laptop, one window away.
+My Jio plan gave me Google AI Pro. I could use the Gemini model I wanted in my browser, but I couldn't get that same model in Antigravity since I was using a promotional subscription). Fair enought. But my code was sitting in a private folder on my laptop, one window away.
 
-A lot of people in my hostel had the same Jio benefit. We were still talking about paying for Claude Code or Codex. **Why buy a second subscription just to let the first assistant work on our code?**
+A lot of people in my college hostel had the same Jio benefit. We were still talking about paying for Claude Code or Codex. **Why buy a second subscription just to let the first assistant work on our code?**
 
 I built Unigravity to close that gap. I used Gemini on the web to work directly on my local files, then ran the code in Unigravity’s terminal. That’s how I worked on my college project and my entry for [AccioJob’s India AI Open](https://acciojob.com/aiopen) in December.
 
