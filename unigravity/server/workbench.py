@@ -139,14 +139,18 @@ def _mount_id(root: Path) -> str:
     return sha256_hex(os.path.normcase(str(root)))
 
 
-@router.post("/api/workbench/terminal-connection")
-def terminal_connection(request: Request, response: Response):
-    """Only the local workbench can request the running Code OSS session."""
+def _terminal_local(request: Request) -> None:
     _local(request)
     if (request.headers.get("origin") != f"http://{request.headers['host']}"
             or request.headers.get("sec-fetch-site") != "same-origin"
             or any(h in request.headers for h in ("forwarded", "x-forwarded-for", "x-forwarded-proto"))):
         raise HTTPException(403, "Local workbench only.")
+
+
+@router.post("/api/workbench/terminal-connection")
+def terminal_connection(request: Request, response: Response):
+    """Only the local workbench can request the running Code OSS session."""
+    _terminal_local(request)
     response.headers["Cache-Control"] = "no-store"
     return get_connection()
 
