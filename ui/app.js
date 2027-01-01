@@ -142,6 +142,143 @@
     return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   }
 
+
+  const setupSlides = [
+    ['Connect Tailscale', 'Tailscale gives your AI an HTTPS address for this PC. Sign in with your browser, check the device and account, then click Connect.', 'Open Tailscale sign-in', 'signin'],
+    ['Enable HTTPS', 'Use the same Tailscale account. Turn on MagicDNS, then find HTTPS Certificates and choose Enable HTTPS. If you see Disable HTTPS, leave it on and continue.', 'Open DNS settings ↗', 'dns'],
+    ['Enable Funnel', 'Funnel makes your MCP endpoint public. Scroll down the right sidebar, expand Funnel (Beta) and select Add Funnel to policy. Review who gets access before approving. Already enabled? Continue.', 'Open access controls ↗', 'funnel'],
+    ['Verify connection', 'Keep Unigravity open. DNS can take a minute or two to update. Check Tunnel will retry a stopped tunnel without closing the editor.', 'Check Tunnel'],
+    ['Connect your AI', 'In Gemini, open Settings → Connected Apps → Custom apps. In ChatGPT or another compatible client, add a remote MCP server. Paste the URL, then enter the PIN only on the Unigravity approval page. Never paste it into chat.', 'Finish']
+  ];
+  const setupEl = name => document.getElementById('setup' + name);
+  const setupCard = setupEl('');
+  const setupKey = 'unigravity-tunnel-setup';
+  const savedSetup = JSON.parse(localStorage.getItem(setupKey) || '{}');
+  let setupIndex = setupSlides[savedSetup.step] ? savedSetup.step : 0;
+  let setupData, setupBusy = false, setupError = '';
+
+  setupSlides.forEach(([title], index) => {
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label', title);
+    dot.onclick = () => goSetup(index);
+    setupEl('Dots').append(dot);
+  });
+
+  function saveSetup(state) {
+    localStorage.setItem(setupKey, JSON.stringify({step: setupIndex, state}));
+  }
+
+  function dismissSetup(state) {
+    setupCard.hidden = true;
+    saveSetup(state);
+  }
+
+  function openSetup() {
+    setupCard.hidden = false;
+    goSetup(setupIndex);
+    refreshStatus();
+  }
+
+  function goSetup(index) {
+    setupIndex = index;
+    saveSetup('opened');
+    setupError = '';
+    setupEl('Step').textContent = 'Tunnel setup · ' + (index + 1) + ' of 5';
+    setupEl('Title').textContent = setupSlides[index][0];
+    setupEl('Text').textContent = setupSlides[index][1];
+    setupEl('Prev').disabled = index === 0;
+    setupEl('Next').disabled = index === 4;
+    Array.from(setupEl('Dots').children).forEach((dot, i) =>
+      dot.setAttribute('aria-current', i === index ? 'step' : 'false'));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setupEl('Body').animate([{opacity: .5}, {opacity: 1}], 150);
+    }
+    renderSetup();
+  }
+
+  function updateSetup(data) {
+    const first = !setupData;
+    if (data.tunnel_live || setupData?.setup_state !== data.setup_state) setupError = '';
+    setupData = data;
+    if (first && data.setup_state && !savedSetup.state && setupCard.hidden) {
+      if (data.had_tunnel || data.public_url || data.tunnel_live) saveSetup('configured');
+      else {
+        setupCard.hidden = false;
+        goSetup(0);
+        return;
+      }
+    }
+    renderSetup();
+  }
+
+  function renderSetup() {
+    if (setupCard.hidden) return;
+    const state = setupData?.setup_state;
+    const live = Boolean(state === 'running' && setupData.tunnel_live && setupData.public_url);
+    const access = live && setupIndex === 4;
+    const action = setupEl('Action');
+    const status = setupEl('Status');
+    setupEl('Access').hidden = !access;
+    setupEl('Url').textContent = access ? setupData.public_url : '';
+    setupEl('Pin').textContent = access ? setupData.login_pin : '';
+    let label = setupSlides[setupIndex][2];
+    let note = '';
+    if (setupIndex === 0 && state !== 'signin') {
+      label = state === 'stopped' ? 'Retry Tailscale' : 'Continue';
+      note = state === 'starting' ? 'Waiting for Tailscale. If the browser already opened, connect there.' :
+        state === 'stopped' ? 'Tunnel stopped. If you already signed in, continue with HTTPS.' : 'No sign-in pending.';
+    }
+    if (setupIndex >= 3) {
+      if (live) {
+        note = 'Connected · MCP endpoint verified';
+        if (!access) label = 'Connect your AI →';
+      } else {
+        label = 'Check Tunnel';
+        note = state === 'signin' ? 'Complete sign-in in step 1 first.' :
+          state === 'stopped' ? 'Tunnel stopped. Check HTTPS and Funnel, then retry.' :
+          'Waiting for a verified connection…';
+      }
+    }
+    const unavailable = !state || state === 'offline' || state === 'missing';
+    if (unavailable) note = !setupData || state === 'offline' ? 'Waiting for the local server…' :
+      state === 'missing' ? 'Keep unigravity-tunnel.exe beside Unigravity.exe.' : 'Start Unigravity.exe with the tunnel enabled.';
+    status.classList.toggle('live', live && setupIndex >= 3 && !setupBusy && !setupError);
+    status.textContent = setupBusy ? 'Connecting…' : setupError || note;
+    action.textContent = label;
+    action.disabled = setupBusy || unavailable;
+  }
+
+  async function setupActionClick() {
+    const index = setupIndex;
+    const state = setupData.setup_state;
+    if (index >= 3 && state === 'running' && setupData.tunnel_live && setupData.public_url) {
+      return index === 4 ? dismissSetup('finished') : goSetup(4);
+    }
+    if (!index && !['signin', 'stopped'].includes(state)) return goSetup(1);
+    setupBusy = true;
+    setupError = '';
+    renderSetup();
+    try {
+      if (index >= 3 && state !== 'stopped') {
+        const ok = await runHealthCheck();
+        if (!ok && setupIndex === index && !setupData.tunnel_live) {
+          setupError = 'Not reachable yet. Check sign-in, HTTPS and Funnel, then retry in a minute or two.';
+        }
+      } else {
+        const action = setupSlides[index][3];
+        const retry = state === 'stopped' && (index === 0 || index >= 3);
+        const res = await fetch('/api/tunnel/' + (retry ? 'retry' : action), {method: 'POST'});
+        if (!res.ok || !(await res.json()).ok) throw new Error();
+        await refreshStatus();
+      }
+    } catch {
+      if (setupIndex === index) setupError = 'Could not start this step. Check Unigravity and your default browser, then retry.';
+    } finally {
+      setupBusy = false;
+      renderSetup();
+    }
+  }
+
   /* Right Panel Status, Backups, Controls */
   async function refreshStatus() {
     const request = ++statusRequest;
@@ -149,12 +286,13 @@
     const txt = document.getElementById('statusText');
     try {
       const res = await fetch('/api/status');
-      if (!res.ok) return;
+      if (!res.ok) throw new Error();
       const data = await res.json();
       if (request !== statusRequest) return;
 
       syncWorkspace(data.workspace);
-      showMemoryTip(data.memory_tip);
+      updateSetup(data);
+      if (setupCard.hidden) showMemoryTip(data.memory_tip);
       const parts = data.workspace.replace(/\\/g, '/').split('/').filter(Boolean);
       document.getElementById('titleWsChip').textContent = parts.at(-1) || data.workspace;
       panelNodes.get('workspacePath').textContent = data.workspace;
@@ -173,6 +311,8 @@
         txt.textContent = 'Local MCP Running';
       }
     } catch {
+      if (request !== statusRequest) return;
+      if (setupData) updateSetup({setup_state: 'offline'});
       badge.setAttribute('data-variant', 'error');
       txt.textContent = 'Server Offline';
     }
@@ -235,7 +375,7 @@
     if (btn.disabled || modalOpen) return false;
     const ok = await showConfirmModal({
       title: 'Switch workspace?',
-      message: 'The selected folder will open in the editor. Connected MCP clients will be able to read and edit its files.',
+      message: 'The selected folder will open in the editor. Connected MCP clients can read and edit its files and read trusted terminal output, including secrets. Terminal actions require local approval.',
       confirmText: 'Choose folder',
     });
     if (!ok) return false;
@@ -293,7 +433,8 @@
       const res = await fetch('/api/health-check', { method: 'POST' });
       const data = await res.json();
       showToast(data.message || (data.ok ? 'Tunnel is Live!' : 'Tunnel check failed'));
-      refreshStatus();
+      await refreshStatus();
+      return res.ok && data.ok;
     } catch {
       showToast('Health check error');
     } finally {
@@ -342,6 +483,8 @@
 
     const badge = document.getElementById('statusBadge');
     if (badge) {
+      if (request !== statusRequest) return;
+      if (setupData) updateSetup({setup_state: 'offline'});
       badge.setAttribute('data-variant', 'error');
       document.getElementById('statusText').textContent = 'Shut Down';
     }
