@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unigravity IDE — Local AI Bridge</title>
+<link rel="icon" type="image/png" href="/api/icon" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ui/styles.css?v=toolbar-1" />
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="title-left">
+    <div class="logo-badge"><img src="/api/icon" alt="Unigravity" /></div>
+    <span class="app-name">Unigravity</span>
+    <span class="ws-chip" id="titleWsChip">Loading...</span>
+  </div>
+  <div class="title-right">
+    <div class="status-badge" id="statusBadge" data-variant="default">
+      <span class="status-dot"></span>
+      <span id="statusText">Checking...</span>
+    </div>
+    <div class="layout-toggles" role="group" aria-label="Toggle Panels">
+      <button class="layout-btn active" id="btnToggleLeft" onclick="toggleLayoutSection('left')" title="Toggle Primary Side Bar" aria-label="Toggle Primary Side Bar" aria-pressed="true">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="2.2" y="3.2" width="3.6" height="9.6" rx="1"/>
+        </svg>
+      </button>
+      <button class="layout-btn active" id="btnToggleBottom" onclick="toggleLayoutSection('bottom')" title="Toggle Panel (Bottom)">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="2.2" y="9.2" width="11.6" height="3.6" rx="1"/>
+        </svg>
+      </button>
+      <button class="layout-btn active" id="btnToggleRight" onclick="toggleLayoutSection('right')" title="Toggle Secondary Side Bar (Right Panel)">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <rect x="10.2" y="3.2" width="3.6" height="9.6" rx="1"/>
+        </svg>
+      </button>
+    </div>
+    <button class="icon-only" id="btnTheme" onclick="toggleTheme()" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+    </button>
+    <button class="danger-ghost" id="btnCloseApp" onclick="closeEntireApp()" title="Shut down Unigravity server and tunnel completely">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+        <line x1="12" y1="2" x2="12" y2="12"></line>
+      </svg>
+      <span>Quit</span>
+    </button>
+  </div>
+</header>
+
+<div class="workbench">
+  <div class="center-pane" id="centerPane">
+    <div class="mount-warning" id="mountWarning" role="alert" hidden>
+      The mounted folder changed. Copy your unsaved work, then close the modified tabs to load the new folder.
+    </div>
+    <main class="editor-pane">
+      <iframe id="workbenchFrame" title="Code - OSS Explorer and editor"
+              data-src="/ui/workbench/index.html" allow="clipboard-read; clipboard-write"></iframe>
+      <section id="memoryTip" class="memory-tip" aria-labelledby="memoryTipTitle" aria-live="polite" hidden>
+        <button class="icon-only" aria-label="Dismiss memory reminder" onclick="this.parentElement.hidden = true">×</button>
+        <strong id="memoryTipTitle">Keep your project memory up to date</strong>
+        <p>Occasionally send either prompt to your AI.</p>
+        <div><span>Review our conversation and update Unigravity’s project memory with the current goals, decisions, completed work and pending tasks using MCP.</span>
+          <button onclick="copyMemoryPrompt(this)" aria-label="Copy full prompt">Copy</button></div>
+        <div><span>Use the decision_and_task_memory tool to update project memory.</span>
+          <button onclick="copyMemoryPrompt(this)" aria-label="Copy short prompt">Copy</button></div>
+        <small>Up-to-date memory helps the harness provide better context with fewer tokens.</small>
+      </section>
+    </main>
+
+    <!-- Existing controls are mounted in the Code OSS panel on demand. -->
+    <div id="panelStorage" hidden>
+        <!-- Tab 1: Mounted Folder -->
+        <div class="bottom-pane-view" id="paneWs">
+          <div class="bottom-ws-wrap">
+            <div class="panel-head" style="margin-bottom: 8px;">
+              <div class="panel-title">Mounted Workspace Directory</div>
+              <button class="primary" id="btnPick" onclick="window.parent.pickFolder()">Switch Folder</button>
+            </div>
+            <div class="workspace-path" id="workspacePath">Loading...</div>
+            <div class="shield-bar">
+              <span class="tag">Blocks .env*</span>
+              <span class="tag">Blocks *.key / *.pem</span>
+              <span class="tag">Blocks tsnet-state</span>
+              <span class="tag neutral">5 MCP Tools</span>
+            </div>
+
+            <div class="extra-folders-wrap">
+              <div class="panel-head" style="margin-bottom: 4px;">
+                <div class="panel-title">Additional Folders <span class="panel-meta">(Read by default; Edit when enabled)</span></div>
+                <button id="btnAddExtraFolder" onclick="window.parent.addExtraFolder()" style="padding: 4px 9px; font-size: 11.5px;">+ Add Folder</button>
+              </div>
+              <div class="extra-folder-list" id="extraFoldersList">
+                <div class="panel-meta">No additional folders added.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: File Names & Edits -->
+        <div class="bottom-pane-view" id="paneEdits">
+          <div class="panel-meta" id="backupCount">0 edits</div>
+          <div class="edits-list" id="backupsList">
+            <div class="empty-edits">No AI edits yet.<br>Every <code>edit_file</code> or <code>create_file</code> saves a snapshot here first.</div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Remote MCP -->
+        <div class="bottom-pane-view" id="paneMcp">
+          <div class="bottom-mcp-wrap">
+            <div class="panel-head" style="margin-bottom: 8px;">
+              <div class="panel-title">Remote MCP Server <span class="panel-meta" id="portBadge"></span></div>
+              <button id="btnHealth" onclick="window.parent.runHealthCheck()" style="padding: 3px 8px; font-size: 11px;">Check Tunnel</button>
+            </div>
+
+            <span class="field-label">Permanent MCP URL (paste into Gemini Connected Apps / ChatGPT)</span>
+            <div class="copy-row">
+              <span class="mono-val" id="mcpUrl">Waiting for tunnel...</span>
+              <button class="copy-btn primary" onclick="window.parent.animatedCopy(this, 'mcpUrl', 'MCP URL copied!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="sheet-back" d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2" />
+                  <rect class="sheet-front" x="8" y="8" width="13" height="13" rx="3" />
+                  <path class="check-mark" d="M5.5 12.5l4.5 4.5 8.5-10" />
+                </svg>
+                <span class="copy-label-wrap"><span class="copy-label-track"><span>Copy</span><span>Copied</span></span></span>
+              </button>
+            </div>
+
+            <span class="field-label">Login PIN</span>
+            <div class="copy-row">
+              <span class="pin-val" id="loginPin">------</span>
+              <button class="copy-btn" onclick="window.parent.animatedCopy(this, 'loginPin', 'PIN copied!')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="sheet-back" d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2" />
+                  <rect class="sheet-front" x="8" y="8" width="13" height="13" rx="3" />
+                  <path class="check-mark" d="M5.5 12.5l4.5 4.5 8.5-10" />
+                </svg>
+                <span class="copy-label-wrap"><span class="copy-label-track"><span>Copy</span><span>Copied</span></span></span>
+              </button>
+              <button onclick="window.parent.rotatePin()" style="height: 28px; font-size: 11.5px;">Rotate</button>
+            </div>
+          </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="resizer" id="resizerRight"></div>
+
+  <!-- RIGHT SIDEBAR: Native Embedded Web Browser -->
+  <aside class="right-pane" id="rightPane">
+    <div class="web-tabs-bar" id="webTabsBar" style="justify-content: space-between; align-items: center;"></div>
+
+    <div class="web-navbar">
+      <button class="icon-only" id="webBack" disabled title="Back" aria-label="Back" onclick="webToolbar('back')">
+        <svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg>
+      </button>
+      <button class="icon-only" id="webForward" disabled title="Forward" aria-label="Forward" onclick="webToolbar('forward')">
+        <svg viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></svg>
+      </button>
+      <button class="icon-only" id="webReload" disabled title="Reload" aria-label="Reload" onclick="webToolbar('reload')">
+        <svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.9 6M20 4v6h-6"/></svg>
+      </button>
+      <button class="icon-only" id="webBookmark" disabled title="Bookmark page" aria-label="Bookmark page" aria-pressed="false" onclick="webToolbar('bookmark')">
+        <svg viewBox="0 0 24 24"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4Z"/></svg>
+      </button>
+      <input id="webUrlInput" class="web-url-input" type="text" aria-label="Search Google or enter URL" placeholder="Search Google or enter URL" spellcheck="false" autocomplete="off" onfocus="this.select()" onkeydown="if(event.key==='Enter' && !event.isComposing) navigateWebUrl()" />
+    </div>
+
+    <div class="web-settings-pane" id="webSettingsPane">
+      <div class="panel-head" style="margin-bottom: 0;">
+        <span class="panel-title">Web Panel Settings</span>
+        <button onclick="toggleWebSettings(false)" style="padding: 3px 8px; font-size: 11px;">Done</button>
+      </div>
+
+      <div class="setting-group">
+        <label id="captureChatsRow" hidden>
+          <input type="checkbox" id="captureChats" onchange="changeWebPanel('settings', { capture_chats: this.checked })" />
+          Save active ChatGPT, Gemini and Claude chats for this project across restarts. Connected AIs can search saved chats.
+        </label>
+        <div class="setting-row">
+          <label for="settingMaxTabs" style="font-size: 12px; font-weight: 500;">Max Tab Limit</label>
+          <input id="settingMaxTabs" class="setting-input" type="number" min="1" max="20" value="5" style="width: 68px;" />
+        </div>
+        <button class="primary" onclick="saveWebSettings()" style="align-self: flex-end; padding: 4px 10px; font-size: 11.5px;">Save Settings</button>
+      </div>
+
+      <div class="setting-group">
+        <span class="panel-title">Bookmarks</span>
+        <div id="webBookmarks"></div>
+      </div>
+      <button class="danger-ghost" onclick="closeWebBrowser()" style="align-self: flex-start;">Close Companion Browser</button>
+    </div>
+
+    <div class="web-dock-host" id="webDockHost">
+      <div class="web-launch-card" id="webLaunchCard">
+        <h3 id="webStatusTitle">Gemini Web Panel</h3>
+        <p id="webStatusDesc">Opens inside a dedicated native browser window docked to this panel. Google login and session cookies persist locally.</p>
+        <button class="primary" id="btnLaunchWeb" onclick="launchWebPanel()">Open Gemini Here</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this) resolveConfirmModal(false)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-title" id="confirmModalTitle">Confirm</div>
+    <div class="modal-msg" id="confirmModalMsg"></div>
+    <div class="modal-actions">
+      <button id="confirmModalCancel" onclick="resolveConfirmModal(false)">Cancel</button>
+      <button id="confirmModalOk" class="primary" onclick="resolveConfirmModal(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ui/app.js?v=toolbar-1"></script>
+</body>
+</html>
