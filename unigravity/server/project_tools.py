@@ -20,6 +20,7 @@ from unigravity.server.db import log_activity, save_backup, selected_workspace
 from unigravity.server.memory import (
     _project_id, clean_orphans, disk_revision, read_chunk, request_memory, revision, store_output, sync_chat_index,
 )
+from unigravity.server import terminal_tools
 from unigravity.server.workbench import _WRITE_LOCK
 from unigravity.tools import ToolContext, build_default_registry
 
@@ -98,6 +99,8 @@ def build_project_registry() -> ToolRegistry:
     register("reconcile_operation", "After inspecting the current file, acknowledge an interrupted operation "
              "by ID and current revision. Never executes the original operation.",
              {"operation": STRING, "path": STRING, "revision": REVISION}, ["operation", "path", "revision"])
+    for name, spec in terminal_tools.TOOLS.items():
+        register(name, *spec)
     return registry
 
 
@@ -115,7 +118,7 @@ def validate(args: dict, schema: dict) -> None:
         if isinstance(value, str):
             if len(value) > spec.get("maxLength", 16 * 1024 * 1024 if key in ("new_text", "old_text", "content") else 1024):
                 raise ToolExecutionError(f"Too long: {key}.")
-            if key not in ("new_text", "content") and not value.strip():
+            if key not in ("new_text", "content", "input") and not value.strip():
                 raise ToolExecutionError(f"Empty {key}.")
             if "enum" in spec and value not in spec["enum"]:
                 raise ToolExecutionError(f"Invalid {key}.")
@@ -294,6 +297,10 @@ class ProjectCall:
             # Do not put any part of a previous project's proposal into this thread.
             raise ToolExecutionError("Stale or missing selection. Check the selected project before making changes.")
         self.record["tool"] = name
+        # Never persist raw terminal data or interactive input in project memory.
+        if name in terminal_tools.TOOLS:
+            validate(args, schema)
+            return terminal_tools.execute(self, name, args)
         try:
             output = self._execute(name, args, schema)
         except Exception as exc:
