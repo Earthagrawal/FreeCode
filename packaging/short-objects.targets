@@ -1,0 +1,6 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- pnpm nests the node-addon-api stub's output beyond the Windows path limit. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'nothing' Or '$(MSBuildProjectName)' == 'windows_process_tree'">
+    <IntDir>$(TEMP)\ug-$([System.Guid]::NewGuid())\</IntDir>
+  </PropertyGroup>
+</Project>
