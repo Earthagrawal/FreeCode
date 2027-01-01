@@ -153,8 +153,11 @@
   const setupEl = name => document.getElementById('setup' + name);
   const setupCard = setupEl('');
   const setupKey = 'unigravity-tunnel-setup';
-  const savedSetup = JSON.parse(localStorage.getItem(setupKey) || '{}');
-  let setupIndex = setupSlides[savedSetup.step] ? savedSetup.step : 0;
+  let savedSetup = {};
+  try {
+    savedSetup = JSON.parse(localStorage.getItem(setupKey)) || {};
+  } catch { /* Ignore invalid preferences. */ }
+  let setupIndex = Number.isInteger(savedSetup.step) && setupSlides[savedSetup.step] ? savedSetup.step : 0;
   let setupData, setupBusy = false, setupError = '';
 
   setupSlides.forEach(([title], index) => {
@@ -261,7 +264,7 @@
     try {
       if (index >= 3 && state !== 'stopped') {
         const ok = await runHealthCheck();
-        if (!ok && setupIndex === index && !setupData.tunnel_live) {
+        if (!ok && setupIndex === index && setupData.setup_state === 'running' && !setupData.tunnel_live) {
           setupError = 'Not reachable yet. Check sign-in, HTTPS and Funnel, then retry in a minute or two.';
         }
       } else {
@@ -483,8 +486,6 @@
 
     const badge = document.getElementById('statusBadge');
     if (badge) {
-      if (request !== statusRequest) return;
-      if (setupData) updateSetup({setup_state: 'offline'});
       badge.setAttribute('data-variant', 'error');
       document.getElementById('statusText').textContent = 'Shut Down';
     }
