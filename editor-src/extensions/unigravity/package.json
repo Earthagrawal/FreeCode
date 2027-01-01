@@ -1,0 +1,22 @@
+{
+	"name": "workspace-bridge",
+	"displayName": "Unigravity Workspace",
+	"publisher": "unigravity",
+	"version": "1.0.0",
+	"engines": { "vscode": "^1.100.0" },
+	"main": "./extension.js",
+	"type": "commonjs",
+	"extensionKind": ["ui"],
+	"capabilities": { "untrustedWorkspaces": { "supported": true } },
+	"activationEvents": ["onStartupFinished"],
+	"contributes": {
+		"commands": [
+			{ "command": "unigravity.workspace", "title": "Unigravity: Manage Mounted Folder" }
+		],
+		"configurationDefaults": {
+			"workbench.startupEditor": "none",
+			"window.menuBarVisibility": "visible",
+			"window.titleBarStyle": "custom"
+		}
+	}
+}
