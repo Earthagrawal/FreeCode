@@ -1,3 +1,4 @@
+import { connectTerminalTools } from './terminalTools.js';
 // V3 embeds the Code OSS web entry point, including its original Explorer,
 // editor groups, diff editor, text file models and command/keybinding services.
 import { create, commands, URI } from '../workbench/src/vs/workbench/workbench.web.main.internal.js';
@@ -114,6 +115,7 @@ CommandsRegistry.registerCommand('_unigravity.connect', accessor => {
 	if (!empty) {
 		// Only paths leave Code OSS. Never send unsaved content to the harness.
 		const client = mount.client;
+		if (terminal) connectTerminalTools(accessor, mount);
 		let version = 0;
 		const reportBuffers = (closed = false) => {
 			const paths = workingCopies.dirtyWorkingCopies.map(copy => copy.resource)
