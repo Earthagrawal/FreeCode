@@ -27,7 +27,27 @@ The next problem came when I switched assistants. The files were there, but the 
 - **Work on Local folder:** Ask the assistant to find and edit the relevant files, review its changes in the editor, and run them locally.
 - **Pick up where you left off:** Saved a decision with one assistant? ask another to check it against the code.
 
-## Install Unigravity
+## Try a handoff
+
+Yesterday you traced a startup bug with one assistant. Today you want a second opinion. Keep the same project selected and try these prompts across two chats.
+
+If you enable chat saving, connected assistants can also search saved ChatGPT, Gemini, and Claude conversations for that project.
+
+**1 · Explore the code in your first chat**
+
+> Trace what happens when the app starts. Show me the entry point and the first three functions it calls. Cite file paths and flag anything you’re unsure about. Leave the files unchanged.
+
+**2 · Save the useful parts before you leave**
+
+> Use `decision_and_task_memory` to save our findings, open questions, and the next thing to verify. Keep confirmed behavior separate from guesses.
+
+**3 · Open a fresh chat, even with a different assistant**
+
+> Use `resume_session` to read the project summary. Check the first open question against the current files and tell me what you found.
+
+The summary belongs to the project. You can use it across sessions without saving entire conversations.
+
+## Installing Unigravity
 
 1. Open [GitHub Releases](https://github.com/Earthagrawal/FreeCode/releases). Under **Assets**, choose **`Unigravity_Windows.zip`**. GitHub’s **Source code (zip)** contains the developer files. If the Windows ZIP isn't listed yet, [build from source](#build-from-source).
 2. Right-click the downloaded ZIP → **Extract All**. Choose a short, writable folder such as `C:\Unigravity`. Keep the extracted files and folders together.
@@ -116,26 +136,6 @@ On a shared network, review who will get Funnel access before approving. The def
 Compare the answer with **Explorer**. Once the files match, you’re ready to work. Keep Unigravity running while you chat.
 
 **Run your code** with **Run Code** or open the terminal with <kbd>Ctrl</kbd> + <kbd>&#96;</kbd>. The Windows bundle includes Python with pip and IPykernel, JavaScript with Node.js and npm, TypeScript, C/C++ with MinGW, and Go.
-
-## Try a handoff
-
-Yesterday you traced a startup bug with one assistant. Today you want a second opinion. Keep the same project selected and try these prompts across two chats.
-
-If you enable chat saving, connected assistants can also search saved ChatGPT, Gemini, and Claude conversations for that project.
-
-**1 · Explore the code in your first chat**
-
-> Trace what happens when the app starts. Show me the entry point and the first three functions it calls. Cite file paths and flag anything you’re unsure about. Leave the files unchanged.
-
-**2 · Save the useful parts before you leave**
-
-> Use `decision_and_task_memory` to save our findings, open questions, and the next thing to verify. Keep confirmed behavior separate from guesses.
-
-**3 · Open a fresh chat, even with a different assistant**
-
-> Use `resume_session` to read the project summary. Check the first open question against the current files and tell me what you found.
-
-The summary belongs to the project. You can use it across sessions without saving entire conversations.
 
 ## Under the hood
 
