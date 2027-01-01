@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "Preserve",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "paths": {
+      "@t3tools/contracts/*": ["./upstream/t3code/packages/contracts/src/*"],
+      "@t3tools/shared/*": ["./upstream/t3code/packages/shared/src/*"]
+    }
+  }
+}
