@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ui/styles.css?v=toolbar-1" />
+<link rel="stylesheet" href="/ui/styles.css?v=tunnel-1" />
 </head>
 <body>
 
@@ -67,6 +67,28 @@
     <main class="editor-pane">
       <iframe id="workbenchFrame" title="Code - OSS Explorer and editor"
               data-src="/ui/workbench/index.html" allow="clipboard-read; clipboard-write"></iframe>
+      <section id="setup" aria-labelledby="setupTitle" hidden>
+        <header>
+          <span id="setupStep"></span>
+          <button class="icon-only" aria-label="Close setup" onclick="dismissSetup('closed')">×</button>
+        </header>
+        <div id="setupBody">
+          <h2 id="setupTitle"></h2>
+          <p id="setupText"></p>
+          <div id="setupAccess" hidden>
+            <div><code id="setupUrl"></code><button onclick="animatedCopy(this, 'mcpUrl', 'URL copied!')">Copy URL</button></div>
+            <div>Login PIN <code id="setupPin"></code><button onclick="animatedCopy(this, 'loginPin', 'PIN copied!')">Copy PIN</button></div>
+          </div>
+          <p id="setupStatus" role="status"></p>
+          <button class="primary" id="setupAction" onclick="setupActionClick()"></button>
+        </div>
+        <footer>
+          <button onclick="dismissSetup('skipped')">Skip</button>
+          <button id="setupPrev" aria-label="Previous step" onclick="goSetup(setupIndex - 1)">‹</button>
+          <div id="setupDots"></div>
+          <button id="setupNext" aria-label="Next step" onclick="goSetup(setupIndex + 1)">›</button>
+        </footer>
+      </section>
       <section id="memoryTip" class="memory-tip" aria-labelledby="memoryTipTitle" aria-live="polite" hidden>
         <button class="icon-only" aria-label="Dismiss memory reminder" onclick="this.parentElement.hidden = true">×</button>
         <strong id="memoryTipTitle">Keep your project memory up to date</strong>
@@ -93,7 +115,7 @@
               <span class="tag">Blocks .env*</span>
               <span class="tag">Blocks *.key / *.pem</span>
               <span class="tag">Blocks tsnet-state</span>
-              <span class="tag neutral">5 MCP Tools</span>
+              <span class="tag neutral">19 MCP Tools</span>
             </div>
 
             <div class="extra-folders-wrap">
@@ -121,6 +143,7 @@
           <div class="bottom-mcp-wrap">
             <div class="panel-head" style="margin-bottom: 8px;">
               <div class="panel-title">Remote MCP Server <span class="panel-meta" id="portBadge"></span></div>
+              <button onclick="window.parent.openSetup()" style="padding: 3px 8px; font-size: 11px;">Setup Tunnel</button>
               <button id="btnHealth" onclick="window.parent.runHealthCheck()" style="padding: 3px 8px; font-size: 11px;">Check Tunnel</button>
             </div>
 
@@ -225,6 +248,6 @@
   </div>
 </div>
 
-<script src="/ui/app.js?v=toolbar-1"></script>
+<script src="/ui/app.js?v=tunnel-1"></script>
 </body>
 </html>
