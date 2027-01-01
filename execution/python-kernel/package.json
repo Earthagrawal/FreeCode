@@ -1,0 +1,34 @@
+{
+  "name": "python-kernel",
+  "publisher": "unigravity",
+  "displayName": "Python Environments",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.cjs",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Only the bundled interpreter is listed until you trust the workspace. Running Python and managing environments require trust."
+    }
+  },
+  "activationEvents": ["onNotebook:jupyter-notebook", "onCommand:unigravity.refreshKernels"],
+  "contributes": {
+    "commands": [
+      { "command": "unigravity.restartKernel", "title": "Restart Kernel", "category": "Notebook", "icon": "$(debug-restart)" },
+      { "command": "unigravity.refreshKernels", "title": "Refresh Kernels", "category": "Python" },
+      { "command": "unigravity.createEnvironment", "title": "Create Environment", "category": "Python", "enablement": "isWorkspaceTrusted" },
+      { "command": "unigravity.pythonTerminal", "title": "Create Terminal", "category": "Python", "enablement": "isWorkspaceTrusted" }
+    ],
+    "menus": {
+      "notebook/toolbar": [
+        { "command": "unigravity.restartKernel", "when": "notebookType == jupyter-notebook && notebookKernelSelected", "group": "navigation/execute@20" }
+      ],
+      "commandPalette": [
+        { "command": "unigravity.restartKernel", "when": "notebookType == jupyter-notebook && notebookKernelSelected" }
+      ]
+    }
+  }
+}
